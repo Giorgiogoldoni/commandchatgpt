@@ -15,9 +15,9 @@
         "currency": "EUR",
         "return_20d_pct": -2.36,
         "relative_20d_pct": -1.32,
-        "latest_price": 594.25,
-        "latest_price_date": "2026-11-26",
-        "return_since_entry_pct": -1.27
+        "latest_price": 610.40002,
+        "latest_price_date": "2026-11-30",
+        "return_since_entry_pct": 1.41
       },
       "recommendations": [
         {
@@ -26,11 +26,11 @@
           "price": 35.28499984741211,
           "price_date": "2026-11-27",
           "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; zona ingresso",
-          "latest_price": 35.28499984741211,
+          "latest_price": 35.48500061035156,
           "latest_price_date": "2026-11-27",
-          "return_since_entry_pct": 0.0,
-          "benchmark_return_since_entry_pct": -1.27,
-          "excess_return_vs_benchmark_pct": 1.27
+          "return_since_entry_pct": 0.57,
+          "benchmark_return_since_entry_pct": 1.41,
+          "excess_return_vs_benchmark_pct": -0.84
         },
         {
           "ticker": "GRC.MI",
@@ -38,11 +38,11 @@
           "price": 2.86299991607666,
           "price_date": "2026-11-27",
           "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; attendere ritracciamento",
-          "latest_price": 2.86299991607666,
+          "latest_price": 2.861999988555908,
           "latest_price_date": "2026-11-27",
-          "return_since_entry_pct": 0.0,
-          "benchmark_return_since_entry_pct": -1.27,
-          "excess_return_vs_benchmark_pct": 1.27
+          "return_since_entry_pct": -0.03,
+          "benchmark_return_since_entry_pct": 1.41,
+          "excess_return_vs_benchmark_pct": -1.44
         },
         {
           "ticker": "FLXI.MI",
@@ -50,11 +50,11 @@
           "price": 39.974998474121094,
           "price_date": "2026-11-27",
           "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); rotazione positiva e ampiezza >=60%; nessun BUY BIG confermato; non inseguire",
-          "latest_price": 39.974998474121094,
+          "latest_price": 40.0099983215332,
           "latest_price_date": "2026-11-27",
-          "return_since_entry_pct": 0.0,
-          "benchmark_return_since_entry_pct": -1.27,
-          "excess_return_vs_benchmark_pct": 1.27
+          "return_since_entry_pct": 0.09,
+          "benchmark_return_since_entry_pct": 1.41,
+          "excess_return_vs_benchmark_pct": -1.32
         },
         {
           "ticker": "D5BI.DE",
@@ -62,11 +62,11 @@
           "price": 8.065999984741211,
           "price_date": "2026-11-27",
           "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; zona ingresso",
-          "latest_price": 8.065999984741211,
+          "latest_price": 8.062000274658203,
           "latest_price_date": "2026-11-27",
-          "return_since_entry_pct": 0.0,
-          "benchmark_return_since_entry_pct": -1.27,
-          "excess_return_vs_benchmark_pct": 1.27
+          "return_since_entry_pct": -0.05,
+          "benchmark_return_since_entry_pct": 1.41,
+          "excess_return_vs_benchmark_pct": -1.46
         },
         {
           "ticker": "IAEX.AS",
@@ -74,11 +74,11 @@
           "price": 109.80000305175781,
           "price_date": "2026-11-27",
           "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; zona ingresso",
-          "latest_price": 109.80000305175781,
+          "latest_price": 109.66000366210938,
           "latest_price_date": "2026-11-27",
-          "return_since_entry_pct": 0.0,
-          "benchmark_return_since_entry_pct": -1.27,
-          "excess_return_vs_benchmark_pct": 1.27
+          "return_since_entry_pct": -0.13,
+          "benchmark_return_since_entry_pct": 1.41,
+          "excess_return_vs_benchmark_pct": -1.54
         },
         {
           "ticker": "CSCA.MI",
@@ -86,11 +86,11 @@
           "price": 273.4100036621094,
           "price_date": "2026-11-27",
           "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; zona ingresso",
-          "latest_price": 273.4100036621094,
+          "latest_price": 273.0400085449219,
           "latest_price_date": "2026-11-27",
-          "return_since_entry_pct": 0.0,
-          "benchmark_return_since_entry_pct": -1.27,
-          "excess_return_vs_benchmark_pct": 1.27
+          "return_since_entry_pct": -0.14,
+          "benchmark_return_since_entry_pct": 1.41,
+          "excess_return_vs_benchmark_pct": -1.55
         },
         {
           "ticker": "SJPA.MI",
@@ -101,8 +101,81 @@
           "latest_price": 70.38999938964844,
           "latest_price_date": "2026-11-27",
           "return_since_entry_pct": 0.0,
-          "benchmark_return_since_entry_pct": -1.27,
-          "excess_return_vs_benchmark_pct": 1.27
+          "benchmark_return_since_entry_pct": 1.41,
+          "excess_return_vs_benchmark_pct": -1.41
+        }
+      ],
+      "buy_count": 0,
+      "accumulate_count": 0
+    },
+    {
+      "generated_utc": "2026-11-30T22:14:33.287796+00:00",
+      "generated_local": "2026-11-30T23:14:33.287796+01:00",
+      "edition": "23:00",
+      "regime": "PRUDENZA SELETTIVA",
+      "benchmark": {
+        "symbol": "ACWI.MI",
+        "name": "Amundi MSCI All Country World UCITS ETF EUR Acc",
+        "isin": "LU1829220216",
+        "price": 610.40002,
+        "price_date": "2026-11-30",
+        "trailing_1m_pct": -0.71,
+        "trailing_3m_pct": 0.59,
+        "trailing_6m_pct": 3.32,
+        "source": "Yahoo Finance adjusted close",
+        "currency": "EUR",
+        "return_20d_pct": -2.03,
+        "relative_20d_pct": -1.14
+      },
+      "recommendations": [
+        {
+          "ticker": "IBCJ.DE",
+          "label": "WATCHLIST",
+          "price": 35.48500061035156,
+          "price_date": "2026-11-27",
+          "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; attendere ritracciamento"
+        },
+        {
+          "ticker": "FLXI.MI",
+          "label": "WATCHLIST",
+          "price": 40.0099983215332,
+          "price_date": "2026-11-27",
+          "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); rotazione positiva e ampiezza >=60%; nessun BUY BIG confermato; non inseguire"
+        },
+        {
+          "ticker": "GRC.MI",
+          "label": "WATCHLIST",
+          "price": 2.861999988555908,
+          "price_date": "2026-11-27",
+          "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; attendere ritracciamento"
+        },
+        {
+          "ticker": "D5BI.DE",
+          "label": "WATCHLIST",
+          "price": 8.062000274658203,
+          "price_date": "2026-11-27",
+          "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; attendere consolidamento"
+        },
+        {
+          "ticker": "IAEX.AS",
+          "label": "WATCHLIST",
+          "price": 109.66000366210938,
+          "price_date": "2026-11-27",
+          "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; zona ingresso"
+        },
+        {
+          "ticker": "CSCA.MI",
+          "label": "WATCHLIST",
+          "price": 273.0400085449219,
+          "price_date": "2026-11-27",
+          "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; zona ingresso"
+        },
+        {
+          "ticker": "SJPA.MI",
+          "label": "WATCHLIST",
+          "price": 70.38999938964844,
+          "price_date": "2026-11-27",
+          "reason": "Trend geografico confermato (prezzo sopra SMA200 e momentum 12m positivo); conferma di rotazione non completa; nessun BUY BIG confermato; attendere consolidamento"
         }
       ],
       "buy_count": 0,

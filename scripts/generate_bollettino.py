@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Genera il bollettino operativo usando esclusivamente feed pubblicati nei repository ChatGPT autorizzati."""
-import json, urllib.request, datetime as dt, statistics, os, re
+import json, urllib.request, datetime as dt, statistics, os, re, math
 from urllib.parse import urlparse
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -82,8 +82,11 @@ def age_days(s):
     d=parse_date(s)
     return (dt.datetime.now(dt.timezone.utc)-d).total_seconds()/86400 if d else None
 def safe_num(v):
-    try: return float(v) if v is not None else None
-    except Exception: return None
+    try:
+        n=float(v) if v is not None else None
+        return n if n is not None and math.isfinite(n) else None
+    except Exception:
+        return None
 def fetch_yahoo_benchmark(symbol="ACWI.MI"):
     # Benchmark proxy is derived from ARRotation repository data; no direct external quote call.
     return None

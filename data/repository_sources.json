@@ -71,86 +71,91 @@
         "data/portfolio.json"
       ],
       "dashboard_status": "connected"
-    }
-  ],
-  "discovered_chatgpt_repositories_not_yet_ingested": [
+    },
     {
       "repository": "Giorgiogoldoni/raptor-one",
-      "role": "RAPTOR One signals",
+      "role": "BUY1/BUY2 and EXIT1/EXIT2 signals",
       "feeds": [
         "raptor_data.json"
       ],
-      "dashboard_status": "not_connected",
-      "notes": "Separate BUY1/BUY2/EXIT model; do not merge with RAPTOR Alert without deduplication."
+      "dashboard_status": "connected",
+      "notes": "Signals remain attributed to this engine and are not merged into the CommandChatGPT BUY count."
     },
     {
       "repository": "Giorgiogoldoni/raptor-leva",
-      "role": "leveraged ETP signals",
+      "role": "leveraged ETP signals and risk alerts",
       "feeds": [
         "raptor_leva.json"
       ],
-      "dashboard_status": "not_connected"
+      "dashboard_status": "connected",
+      "notes": "Signals remain attributed to this engine and are not merged into the CommandChatGPT BUY count."
     },
     {
       "repository": "Giorgiogoldoni/raptor-two",
-      "role": "RAPTOR Two signals",
+      "role": "long and exit tactical signals",
       "feeds": [
         "raptor_two.json"
       ],
-      "dashboard_status": "not_connected"
+      "dashboard_status": "connected",
+      "notes": "Signals remain attributed to this engine and are not merged into the CommandChatGPT BUY count."
     },
     {
       "repository": "Giorgiogoldoni/raptor-portafoglio",
-      "role": "portfolio tracking and new-start signals",
+      "role": "model portfolio states and new-start candidates",
       "feeds": [
         "raptor_portafoglio_live.json",
         "nuove_partenze.json"
       ],
-      "dashboard_status": "not_connected"
+      "dashboard_status": "connected",
+      "notes": "Model portfolios and new-starts are not verified real holdings or executed orders."
     },
     {
       "repository": "Giorgiogoldoni/raptor-scanner",
-      "role": "quantitative scanner",
+      "role": "technical scanner signals",
       "feeds": [
         "data/signals.json"
       ],
-      "dashboard_status": "not_connected"
+      "dashboard_status": "connected",
+      "notes": "Signals remain attributed to this engine and are not merged into the CommandChatGPT BUY count."
     },
     {
       "repository": "Giorgiogoldoni/raptor-ranking",
-      "role": "ranking",
+      "role": "ranking feed; currently empty pending first calculation",
       "feeds": [
         "ranking.json"
       ],
-      "dashboard_status": "not_connected"
+      "dashboard_status": "linked_empty",
+      "notes": "Repository connected; no ranking rows published yet."
     },
     {
       "repository": "Giorgiogoldoni/raptor-settoriali",
-      "role": "sector portfolios",
+      "role": "sector model portfolios",
       "feeds": [
         "settoriali.json"
       ],
-      "dashboard_status": "not_connected"
+      "dashboard_status": "connected",
+      "notes": "Signals remain attributed to this engine and are not merged into the CommandChatGPT BUY count."
     },
     {
       "repository": "Giorgiogoldoni/raptor-tematici",
-      "role": "thematic portfolios",
+      "role": "thematic model portfolios",
       "feeds": [
         "tematici.json"
       ],
-      "dashboard_status": "not_connected"
+      "dashboard_status": "connected",
+      "notes": "Signals remain attributed to this engine and are not merged into the CommandChatGPT BUY count."
     },
     {
       "repository": "Giorgiogoldoni/RAPTOR_SCENARIO_ENGINE",
-      "role": "market scenario context",
+      "role": "market scenario context only; never a trade signal",
       "feeds": [
-        "data/market_data.json",
-        "data/market_data_rse.json"
+        "data/market_data.json"
       ],
-      "dashboard_status": "not_connected",
-      "notes": "Context only; not a BUY source."
+      "dashboard_status": "connected",
+      "notes": "Context only; preserve upstream source metadata contained in the repository file."
     }
   ],
+  "discovered_chatgpt_repositories_not_yet_ingested": [],
   "excluded_or_replaced": [
     {
       "repository": "Giorgiogoldoni/raptor-geografia",

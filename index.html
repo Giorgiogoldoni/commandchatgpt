@@ -155,7 +155,7 @@ async function loadReport(){
   const repoUrls={"RAPTOR One":"raptor-one","RAPTOR Leva":"raptor-leva","RAPTOR Two":"raptor-two","RAPTOR Portafoglio":"raptor-portafoglio","RAPTOR Nuove Partenze":"raptor-portafoglio","RAPTOR Scanner":"raptor-scanner","RAPTOR Settoriali":"raptor-settoriali","RAPTOR Tematici":"raptor-tematici","RAPTOR Ranking":"raptor-ranking","RAPTOR Scenario Engine":"RAPTOR_SCENARIO_ENGINE"};
   $("raptor-engines").innerHTML=raptorOrder.map(name=>{
    const x=re[name]||{},counts=x.fresh_focus_signals||x.focus_signals||x.signal_counts||{};
-   const countHtml=Object.entries(counts).map(([k,v])=>'<span class="pill">'+esc(k)+' '+n(v,0)+'</span>').join(" ");
+   const countHtml=Object.entries(counts).map(([k,v])=>'<span class="pill">'+esc(k)+' '+n(v,0)+'</span>').join(" ")||'<span class="small">Nessun segnale recente (ultime 3 sedute)</span>';
    let detail="";
    if(x.groups){detail='<div class="small">'+x.groups.map(g=>esc(g.name||g.group)+': '+n(g.positions,0)+' pos. · '+n(g.qualified,0)+' qualificate · '+Object.entries(g.signal_counts||{}).map(([k,v])=>esc(k)+' '+n(v,0)).join(', ')).join('<br>')+'</div>';}
    else if(x.items){detail='<div class="small">'+x.items.filter(z=>["BUY","BUY1","BUY2","LONG","SELL","USCITA","EXIT1","EXIT2","STOP"].includes(z.signal)).slice(0,6).map(z=>'<b>'+esc(z.ticker||"—")+'</b> '+pill(z.signal,z.signal.startsWith("BUY")||z.signal==="LONG"?"ok":"bad")+' · '+esc(z.signal_date||z.entry_date||"data n.d.")+' · '+(z.signal_stale?"OBSOLETO":"FRESCO")+' · '+n(z.price,2)).join('<br>')+'</div>';}

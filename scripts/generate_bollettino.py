@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera il bollettino operativo CommandChatGPT dai cinque repository ufficiali."""
+"""Genera il bollettino operativo usando esclusivamente feed pubblicati nei repository ChatGPT autorizzati."""
 import json, urllib.request, datetime as dt, statistics, os
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -9,6 +9,7 @@ DATA = ROOT / "data"
 DATA.mkdir(exist_ok=True)
 URLS = {
  "ARRotation": "https://raw.githubusercontent.com/Giorgiogoldoni/arrotation/main/data/rotation.json",
+ "RAPTOR Alert": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-alert/main/data/etf.json",
  "Flussi ETFIQ": "https://raw.githubusercontent.com/Giorgiogoldoni/arrotation/main/data/flows.json",
  "Selezione ARRotation": "https://raw.githubusercontent.com/Giorgiogoldoni/arrotation/main/data/selezione.json",
  "BIGCHATGPT": "https://giorgiogoldoni.github.io/BIGCHATGPT/data/index.json",
@@ -51,47 +52,37 @@ def safe_num(v):
     try: return float(v) if v is not None else None
     except Exception: return None
 def fetch_yahoo_benchmark(symbol="ACWI.MI"):
-    try:
-        end=int(dt.datetime.now(dt.timezone.utc).timestamp()); start=end-370*86400
-        url=f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={start}&period2={end}&interval=1d&events=div%2Csplits"
-        req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 CommandChatGPT/1.0"})
-        with urllib.request.urlopen(req,timeout=20) as response: payload=json.loads(response.read().decode("utf-8"))
-        result=payload["chart"]["result"][0]; stamps=result.get("timestamp",[]) or []
-        indicators=result.get("indicators",{}); adj=(indicators.get("adjclose") or [{}])[0].get("adjclose") or []
-        close=(indicators.get("quote") or [{}])[0].get("close") or []; values=[]
-        for i,stamp in enumerate(stamps):
-            value=adj[i] if i<len(adj) and adj[i] is not None else (close[i] if i<len(close) else None)
-            if value is not None and float(value)>0: values.append((int(stamp),float(value)))
-        if len(values)<130: return None
-        latest=values[-1][1]
-        def ret(n): return round((latest/values[-(n+1)][1]-1)*100,2) if len(values)>n else None
-        return {"symbol":symbol,"name":"Amundi MSCI All Country World UCITS ETF EUR Acc","isin":"LU1829220216",
-                "price":round(latest,5),"price_date":dt.datetime.fromtimestamp(values[-1][0],dt.timezone.utc).date().isoformat(),
-                "trailing_1m_pct":ret(21),"trailing_3m_pct":ret(63),"trailing_6m_pct":ret(126),
-                "source":"Yahoo Finance adjusted close","currency":(result.get("meta") or {}).get("currency")}
-    except Exception as e:
-        print("BENCHMARK ERROR",repr(e)); return None
+    # Benchmark proxy is derived from ARRotation repository data; no direct external quote call.
+    return None
 def fetch_ticker_daily(symbol,days=370):
+    """Read historical OHLC only from the RAPTOR Alert GitHub repository."""
     try:
-        end=int(dt.datetime.now(dt.timezone.utc).timestamp()); start=end-days*86400
-        url=f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={start}&period2={end}&interval=1d"
-        req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 CommandChatGPT/1.0"})
-        with urllib.request.urlopen(req,timeout=12) as response: payload=json.loads(response.read().decode("utf-8"))
-        result=payload["chart"]["result"][0]
-        stamps=result.get("timestamp",[]) or []
-        closes=(result.get("indicators",{}).get("quote") or [{}])[0].get("close") or []
-        values=[(dt.datetime.fromtimestamp(stamps[i],dt.timezone.utc).date().isoformat(),float(closes[i])) for i in range(min(len(stamps),len(closes))) if closes[i] is not None and float(closes[i])>0]
+        ticker=str(symbol).split(".")[0].upper()
+        url=f"https://raw.githubusercontent.com/Giorgiogoldoni/raptor-alert/main/data/{ticker}.json"
+        req=urllib.request.Request(url,headers={"User-Agent":"CommandChatGPT-Bollettino/1.0","Cache-Control":"no-cache"})
+        with urllib.request.urlopen(req,timeout=20) as response:
+            payload=json.loads(response.read().decode("utf-8"))
+        bars=payload.get("bars",[]) or []
+        values=[]
+        for bar in bars:
+            close=safe_num(bar.get("close"))
+            stamp=bar.get("time")
+            if close is None or close<=0 or stamp is None: continue
+            date=dt.datetime.fromtimestamp(int(stamp),dt.timezone.utc).date().isoformat()
+            values.append((date,close))
         if len(values)<200: return None
-        prices=[x[1] for x in values]; last=prices[-1]; ma200=sum(prices[-200:])/200
+        prices=[x[1] for x in values]
+        last=prices[-1]; ma200=sum(prices[-200:])/200
         roc38=(last/prices[-39]-1)*100 if len(prices)>=39 else None
         gap=(last/ma200-1)*100
         low=ma200*1.02; high=ma200*1.05
         entry=("ZONA INGRESSO" if 2<=gap<=5 else "ATTENDERE CONSOLIDAMENTO" if 0<gap<2 else "ATTENDERE RITRACCIAMENTO" if 5<gap<=8 else "NON INSEGUIRE" if gap>8 else "SOTTO SMA200")
         return {"ticker":symbol,"last_price":round(last,4),"last_date":values[-1][0],"sma200":round(ma200,4),"gap_sma200_pct":round(gap,2),"roc38_pct":round(roc38,2) if roc38 is not None else None,"entry_zone_low":round(low,4),"entry_zone_high":round(high,4),"entry_status":entry,"above_sma200":last>ma200,"trend_momentum":last>ma200 and (roc38 or -999)>0}
     except Exception as e:
-        print("ETF CANDIDATE ERROR",symbol,repr(e)); return None
+        print("REPOSITORY HISTORY ERROR",symbol,repr(e))
+        return None
 def build_sector_theme_candidates(categories,rrg_data,big_rows,big_stale,sniper_rows,sniper_stale):
-    # Shortlist per strength category; ticker data individually validated via Yahoo daily history.
+    # Shortlist per strength category; ticker history retrieved only from RAPTOR Alert repository.
     top=[x for x in categories if x.get("group") in ("Settori","Temi") and (safe_num(x.get("rel20")) or 0)>0]
     top.sort(key=lambda x:safe_num(x.get("score")) if safe_num(x.get("score")) is not None else -1e9,reverse=True)
     symbols=[]
@@ -138,6 +129,7 @@ def main():
     # Repository unici: riepiloga i feed tecnici interni senza duplicare i nomi.
     source_groups={
         "ARRotation":["ARRotation","Flussi ETFIQ","Selezione ARRotation"],
+        "RAPTOR Alert":["RAPTOR Alert"],
         "BIGCHATGPT":["BIGCHATGPT"],
         "GeografiaChatGPT":["GeografiaChatGPT","Geografia UCITS"],
         "SniperChatGPT":["SniperChatGPT","Sniper RRG"],
@@ -186,7 +178,7 @@ def main():
         regime="MERCATO MISTO"
         regime_note="La leadership è concentrata: preferire ingressi graduali e mantenere liquidità."
     global_category=next((c for c in cats if c.get("group")=="Geografia" and c.get("category")=="Azionario globale"),None)
-    benchmark=fetch_yahoo_benchmark("ACWI.MI")
+    benchmark=None  # proxy calcolato dai dati ARRotation già pubblicati nel repository
     if benchmark is None:
         benchmark={"symbol":"Azionario globale · proxy ARRotation","price":None,"price_date":rot.get("latest_bar"),
                    "trailing_1m_pct":None,"trailing_3m_pct":None,"trailing_6m_pct":None,
@@ -394,7 +386,7 @@ def main():
       "rotation":{"generated":rot.get("generated"),"age_days":rotation_age,"stale":rotation_stale,"latest_bar":rot.get("latest_bar"),"universe":rot.get("universe"),"eligible":rot.get("eligible"),"loaded":rot.get("tickers_loaded"),"candidate_count":(sel.get("riepilogo") or {}).get("candidati"),"exit_count":(sel.get("riepilogo") or {}).get("uscite"),"open_signals":(sel.get("riepilogo") or {}).get("segnalazioni_aperte"),"candidates":ar_candidates,"top_categories":top_categories},
       "big":{"generated":big.get("gen"),"age_days":big_age,"stale":big_stale,"rows":len(big.get("righe",[]) or []),"systems":len(big.get("sistemi",[]) or []),"buy_count":buy_count,"accumulate_count":accum_count},
       "sniper":{"generated":sniper.get("generated_utc"),"paper_only":bool(sniper.get("paper_only",True)),"signal_count":sniper.get("signal_count",len(sniper.get("signals",[]) or [])),"age_days":sniper_age,"rrg_generated":rrg.get("generated_utc"),"rrg_instruments":rrg.get("instruments"),"rrg_fetch_ok":(rrg.get("fetch_status") or {}).get("ok"),"rrg_fetch_total":(rrg.get("fetch_status") or {}).get("total")},
-      "sector_themes":{"as_of":rot.get("latest_bar"),"categories":sector_theme_categories,"candidates":sector_theme_candidates,"candidate_count":len(sector_theme_candidates),"verified_quotes":len(sector_theme_candidates),"sector_count":sum(1 for x in sector_theme_categories if x.get("group")=="Settori"),"theme_count":sum(1 for x in sector_theme_categories if x.get("group")=="Temi"),"method":"Rotazione relativa categoria; prezzi ticker da Yahoo daily, candidati non BUY."},
+      "sector_themes":{"as_of":rot.get("latest_bar"),"categories":sector_theme_categories,"candidates":sector_theme_candidates,"candidate_count":len(sector_theme_candidates),"verified_quotes":len(sector_theme_candidates),"sector_count":sum(1 for x in sector_theme_categories if x.get("group")=="Settori"),"theme_count":sum(1 for x in sector_theme_categories if x.get("group")=="Temi"),"method":"Rotazione relativa categoria; storico ticker dal repository RAPTOR Alert, candidati non BUY."},
       "factors":{"updated":factor_data.get("updated"),"age_days":factor_age,"stale":factor_stale,"benchmark":factor_data.get("benchmark"),"frequency":factor_data.get("frequency"),"method":factor_data.get("method"),"assets":tax_factor_assets,"quadrants":{q:sum(1 for x in tax_factor_assets if x.get("quadrant")==q) for q in ("Leading","Improving","Weakening","Lagging")}},
       "tax":{"as_of":tax.get("as_of"),"snapshot_stale":tax_age is None or tax_age>3,"history_fetched_at":tax_history.get("fetched_at"),"history_age_days":tax_history_age,"history_latest_date":tax_history_last,"history_status":tax_history.get("status"),"history_stale":tax_history_stale,"history_instruments":tax_covered,"history_unresolved":len(tax_history.get("unresolved",[]) or []),"instrument_count":len(instruments.get("instruments",[]) or []),"watchlist_count":len(watch.get("tickers",[]) or []),"portfolio_positions":len(portfolio.get("positions",[]) or []),"position_signals":tax_position_signals,"strategy":strat.get("model_name"),"roc":(strat.get("parameters") or {}).get("roc_period"),"ma_fast":(strat.get("parameters") or {}).get("moving_average_fast"),"ma_slow":(strat.get("parameters") or {}).get("moving_average_slow")},
       "recommendations":recs,"buy_count":buy_count,"accumulate_count":accum_count,"blockers":blockers,
@@ -416,7 +408,7 @@ def main():
         seen_editions.add(key); unique.append(item)
     editions=unique
     # Aggiorna il rendimento osservato delle raccomandazioni passate usando lo stesso feed UCITS
-    # (prezzi rettificati Yahoo, proxy e non NAV ufficiale).
+    # (prezzi e serie già pubblicati nei repository ChatGPT; non NAV ufficiale).
     current_prices={}
     for arr in (ucits.get("rankings",{}) or {}).values():
         if not isinstance(arr,list): continue
@@ -466,7 +458,7 @@ def main():
         new_edition={"generated_utc":report["generated_utc"],"generated_local":report["generated_local"],"edition":report["edition"],"regime":regime,"benchmark":benchmark,"recommendations":[{"ticker":x["ticker"],"label":x["label"],"price":x.get("price"),"price_date":x.get("price_date"),"reason":x["reason"]} for x in recs],"buy_count":buy_count,"accumulate_count":accum_count}
         if existing: editions[existing[0]]=new_edition
         else: editions.append(new_edition)
-    hist={"schema_version":1,"description":"Archivio delle edizioni e rendimenti dei consigli rispetto al benchmark globale ACWI.MI; prezzi rettificati Yahoo Finance, proxy e non NAV ufficiale.","editions":editions[-365:]}
+    hist={"schema_version":1,"description":"Archivio delle edizioni e rendimenti dei consigli rispetto al proxy globale ARRotation; dati pubblicati nei repository ChatGPT, non NAV ufficiale.","editions":editions[-365:]}
     hist_path.write_text(json.dumps(hist,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({"generated":report["generated_local"],"sources_ok":sum(1 for x in statuses.values() if x["ok"]),"sources_total":len(statuses),"regime":regime,"buy":buy_count,"accumulate":accum_count,"blockers":blockers},ensure_ascii=False))
 if __name__=="__main__": main()

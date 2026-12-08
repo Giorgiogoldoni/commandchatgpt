@@ -235,6 +235,17 @@ def build_raptor_snapshot(data):
       "indicator_count":len(scenario_data),"classification":"CONTESTO DI MERCATO; non genera segnali operativi"}
     return out
 
+def json_safe(value):
+    if isinstance(value,float):
+        return value if math.isfinite(value) else None
+    if isinstance(value,dict):
+        return {k:json_safe(v) for k,v in value.items()}
+    if isinstance(value,list):
+        return [json_safe(v) for v in value]
+    if isinstance(value,tuple):
+        return [json_safe(v) for v in value]
+    return value
+
 def main():
     now=dt.datetime.now(dt.timezone.utc)
     local=now.astimezone(ZoneInfo("Europe/Rome"))
@@ -521,8 +532,9 @@ def main():
     }
     # Declassifica recommendations se feed BIG è presente ma il ticker non ha un BUY nativo.
     # ACCUMULO resta esplicitamente graduale, non un acquisto immediato.
+    report=json_safe(report)
     out=DATA/"bollettino.json"
-    out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    out.write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
     hist_path=DATA/"bollettino_storico.json"
     try: hist=json.loads(hist_path.read_text(encoding="utf-8"))
     except Exception: hist={"editions":[]}
@@ -585,6 +597,7 @@ def main():
         if existing: editions[existing[0]]=new_edition
         else: editions.append(new_edition)
     hist={"schema_version":1,"description":"Archivio delle edizioni e rendimenti dei consigli rispetto al proxy globale ARRotation; dati pubblicati nei repository ChatGPT, non NAV ufficiale.","editions":editions[-365:]}
-    hist_path.write_text(json.dumps(hist,ensure_ascii=False,indent=2),encoding="utf-8")
+    hist=json_safe(hist)
+    hist_path.write_text(json.dumps(hist,ensure_ascii=False,indent=2,allow_nan=False),encoding="utf-8")
     print(json.dumps({"generated":report["generated_local"],"sources_ok":sum(1 for x in statuses.values() if x["ok"]),"sources_total":len(statuses),"regime":regime,"buy":buy_count,"accumulate":accum_count,"blockers":blockers},ensure_ascii=False))
 if __name__=="__main__": main()

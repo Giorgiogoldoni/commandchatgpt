@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Genera il bollettino operativo usando esclusivamente feed pubblicati nei repository ChatGPT autorizzati."""
 import json, urllib.request, datetime as dt, statistics, os
+from urllib.parse import urlparse
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -25,8 +26,26 @@ URLS = {
  "TAX watchlist": "https://raw.githubusercontent.com/Giorgiogoldoni/TAX-ETP-MANAGER/main/data/watchlist.json",
  "TAX portafoglio": "https://raw.githubusercontent.com/Giorgiogoldoni/TAX-ETP-MANAGER/main/data/portfolio.json",
 }
+def assert_authorized_repository_url(url):
+    """Allow only GitHub-hosted files from repositories in the active source registry."""
+    parsed=urlparse(url)
+    path_parts=[x for x in parsed.path.split("/") if x]
+    if parsed.netloc=="raw.githubusercontent.com" and len(path_parts)>=3:
+        owner,repo=path_parts[0],path_parts[1]
+    elif parsed.netloc=="giorgiogoldoni.github.io" and path_parts:
+        owner,repo="Giorgiogoldoni",path_parts[0]
+    else:
+        raise ValueError(f"Fonte esterna/non autorizzata: {parsed.netloc}")
+    if owner.lower()!="giorgiogoldoni":
+        raise ValueError(f"Owner non autorizzato: {owner}")
+    registry=json.loads((DATA/"repository_sources.json").read_text(encoding="utf-8"))
+    allowed={x["repository"].split("/",1)[1].lower() for x in registry.get("active_sources",[])}
+    if repo.lower() not in allowed:
+        raise ValueError(f"Repository non presente nella whitelist: {owner}/{repo}")
+
 def fetch(name, url):
     try:
+        assert_authorized_repository_url(url)
         req=urllib.request.Request(url, headers={"User-Agent":"CommandChatGPT-Bollettino/1.0","Cache-Control":"no-cache"})
         with urllib.request.urlopen(req, timeout=35) as r: return json.loads(r.read().decode("utf-8"))
     except Exception as e:
@@ -59,6 +78,7 @@ def fetch_ticker_daily(symbol,days=370):
     try:
         ticker=str(symbol).split(".")[0].upper()
         url=f"https://raw.githubusercontent.com/Giorgiogoldoni/raptor-alert/main/data/{ticker}.json"
+        assert_authorized_repository_url(url)
         req=urllib.request.Request(url,headers={"User-Agent":"CommandChatGPT-Bollettino/1.0","Cache-Control":"no-cache"})
         with urllib.request.urlopen(req,timeout=20) as response:
             payload=json.loads(response.read().decode("utf-8"))

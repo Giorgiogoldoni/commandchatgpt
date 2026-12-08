@@ -76,8 +76,15 @@ def parse_date(s):
         if parsed.tzinfo is None: parsed=parsed.replace(tzinfo=dt.timezone.utc)
         return parsed.astimezone(dt.timezone.utc)
     except Exception:
-        try: return dt.datetime.strptime(str(s),"%Y-%m-%d").replace(tzinfo=dt.timezone.utc)
-        except Exception: return None
+        for fmt in ("%Y-%m-%d","%d/%m/%Y","%d/%m/%Y %H:%M","%d/%m/%Y %H:%M:%S"):
+            try: return dt.datetime.strptime(str(s),fmt).replace(tzinfo=dt.timezone.utc)
+            except Exception: pass
+        for fmt in ("%d/%m %H:%M","%d/%m"):
+            try:
+                parsed=dt.datetime.strptime(str(s),fmt).replace(year=dt.datetime.now(dt.timezone.utc).year,tzinfo=dt.timezone.utc)
+                return parsed
+            except Exception: pass
+        return None
 def age_days(s):
     d=parse_date(s)
     return (dt.datetime.now(dt.timezone.utc)-d).total_seconds()/86400 if d else None
@@ -160,6 +167,7 @@ def state_text(row):
 
 def raptor_item_summary(items, signal_keys=("segnale","signal","zona")):
     counts={}
+    fresh_counts={}
     rows=[]
     for item in items if isinstance(items,list) else []:
         if not isinstance(item,dict): continue
@@ -168,14 +176,19 @@ def raptor_item_summary(items, signal_keys=("segnale","signal","zona")):
         counts[signal]=counts.get(signal,0)+1
         ticker=item.get("yahoo") or item.get("ticker") or item.get("symbol")
         raw_date=item.get("signal_date") or item.get("entryDateISO") or item.get("entry_date") or item.get("entryDate") or item.get("date")
+        reported_days=safe_num(item.get("signal_days"))
+        age=reported_days if reported_days is not None else age_days(raw_date)
+        stale=age is None or age>3
+        if not stale: fresh_counts[signal]=fresh_counts.get(signal,0)+1
         rows.append({"ticker":ticker,"name":item.get("nome") or item.get("name"),
           "signal":signal,"zone":item.get("zona") or item.get("zone"),
           "score":safe_num(item.get("score")),"price":safe_num(item.get("prezzo") if item.get("prezzo") is not None else item.get("price")),
-          "signal_date":raw_date,"entry_date":item.get("entryDateISO") or item.get("entry_date") or item.get("entryDate"),
+          "signal_date":raw_date,"signal_age_days":round(age,1) if age is not None else None,"signal_stale":stale,
+          "entry_date":item.get("entryDateISO") or item.get("entry_date") or item.get("entryDate"),
           "reason":item.get("reason") or item.get("motivo") or item.get("warning"),
           "isin":item.get("isin"),"leveraged":item.get("is_leveraged")})
-    rows.sort(key=lambda x:(x.get("signal") not in ("BUY","BUY1","BUY2","LONG","LONG_FORTE","SELL","USCITA","EXIT1","EXIT2","STOP"),x.get("ticker") or ""))
-    return counts,rows
+    rows.sort(key=lambda x:(x.get("signal_stale",True),x.get("signal") not in ("BUY","BUY1","BUY2","LONG","LONG_FORTE","SELL","USCITA","EXIT1","EXIT2","STOP"),x.get("ticker") or ""))
+    return counts,fresh_counts,rows
 
 def build_raptor_snapshot(data):
     out={}
@@ -190,7 +203,7 @@ def build_raptor_snapshot(data):
     for name,key,datekey,signal_keys,focus in specs:
         payload=data.get(name) or {}
         items=payload.get(key,[]) or []
-        counts,rows=raptor_item_summary(items,signal_keys)
+        counts,fresh_counts,rows=raptor_item_summary(items,signal_keys)
         stamp=payload.get(datekey) or (payload.get("meta") or {}).get("generated_at")
         age=age_days(stamp)
         out[name]={"generated":stamp,"age_days":round(age,2) if age is not None else None,
@@ -210,7 +223,7 @@ def build_raptor_snapshot(data):
             qualified=g.get("qualified",[]) or []
             watch=g.get("watchlist",[]) or []
             all_items=g.get("all",[]) or []
-            counts,rows=raptor_item_summary(positions,("signal","current_level","buy_level"))
+            counts,_,rows=raptor_item_summary(positions,("signal","current_level","buy_level"))
             result.append({"group":gid,"name":g.get("name"),"positions":len(positions),"qualified":len(qualified),
               "watchlist":len(watch),"all":len(all_items),"signal_counts":counts,
               "buy1":g.get("buy1_count"),"buy2":g.get("buy2_count"),"buy3":g.get("buy3_count"),"items":rows[:20]})

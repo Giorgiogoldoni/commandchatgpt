@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-12-08T17:40:27.659975+00:00",
-  "generated_local": "2026-12-08T18:40:27.659975+01:00",
+  "generated_utc": "2026-12-08T17:41:01.064281+00:00",
+  "generated_local": "2026-12-08T18:41:01.064281+01:00",
   "edition": "STRAORDINARIA",
   "market": {
     "regime": "FAVOREVOLE MA SELETTIVO",
@@ -155,7 +155,7 @@
   },
   "geography": {
     "generated_at": "2026-12-08T07:22:58.229224+00:00",
-    "age_days": 0.42886796136574074,
+    "age_days": 0.42921810443287034,
     "stale": false,
     "latest_price_date": "2026-12-04",
     "trend_candidates": 7,
@@ -402,7 +402,7 @@
   },
   "rotation": {
     "generated": "2026-12-08 07:28 UTC",
-    "age_days": 0.4253752440277778,
+    "age_days": 0.4257253870949074,
     "stale": false,
     "latest_bar": "2026-12-07",
     "universe": 2346,
@@ -608,7 +608,7 @@
   },
   "big": {
     "generated": "2026-12-08 16:04 UTC",
-    "age_days": 0.06704192075231481,
+    "age_days": 0.06739206590277777,
     "stale": false,
     "rows": 2347,
     "systems": 12,
@@ -619,7 +619,7 @@
     "generated": "2026-12-08T08:12:00.902936+00:00",
     "paper_only": true,
     "signal_count": 1,
-    "age_days": 0.39480923760416664,
+    "age_days": 0.39515938068287043,
     "rrg_generated": "2026-12-08T05:28:57.052094+00:00",
     "rrg_instruments": 284,
     "rrg_fetch_ok": 284,
@@ -1620,7 +1620,7 @@
   },
   "factors": {
     "updated": "2026-12-08T07:23:26.324484+00:00",
-    "age_days": 0.42854279472222223,
+    "age_days": 0.42889293983796295,
     "stale": false,
     "benchmark": "SWDA.MI",
     "frequency": "weekly",
@@ -1791,7 +1791,7 @@
     "as_of": "2026-11-13",
     "snapshot_stale": true,
     "history_fetched_at": "2026-12-08T07:30:00+00:00",
-    "history_age_days": 0.4239863553587963,
+    "history_age_days": 0.4243364984722222,
     "history_latest_date": "2026-12-07",
     "history_status": "ok",
     "history_stale": false,

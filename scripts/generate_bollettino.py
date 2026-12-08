@@ -57,7 +57,11 @@ def fetch(name, url):
     try:
         assert_authorized_repository_url(url)
         req=urllib.request.Request(url, headers={"User-Agent":"CommandChatGPT-Bollettino/1.0","Cache-Control":"no-cache"})
-        with urllib.request.urlopen(req, timeout=35) as r: return json.loads(r.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=35) as r:
+            raw=r.read().decode("utf-8-sig")
+            raw=re.sub(r"\\bNaN\\b", "null", raw)
+            raw=re.sub(r"\\bInfinity\\b", "null", raw)
+            return json.loads(raw)
     except Exception as e:
         print("FEED ERROR", name, repr(e))
         return None

@@ -208,8 +208,8 @@ def build_raptor_snapshot(data):
         age=age_days(stamp)
         out[name]={"generated":stamp,"age_days":round(age,2) if age is not None else None,
           "stale":age is None or age>2,"total":payload.get("total",payload.get("meta",{}).get("total",len(items))),
-          "ok":payload.get("ok"),"errors":payload.get("errors"),"signal_counts":counts,
-          "focus_signals":{k:v for k,v in counts.items() if k in focus},"items":rows[:100],"items_total":len(rows)}
+          "ok":payload.get("ok"),"errors":payload.get("errors"),"signal_counts":counts,"fresh_signal_counts":fresh_counts,
+          "focus_signals":{k:v for k,v in counts.items() if k in focus},"fresh_focus_signals":{k:v for k,v in fresh_counts.items() if k in focus},"items":rows[:100],"items_total":len(rows)}
     if "RAPTOR Nuove Partenze" in out:
         age=out["RAPTOR Nuove Partenze"]["age_days"]
         out["RAPTOR Nuove Partenze"]["stale"]=age is None or age>2

@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "policy": "CommandChatGPT may ingest operational data only from JSON or history files published in authorized Giorgiogoldoni ChatGPT GitHub repositories. No direct third-party market-data endpoint is permitted in the dashboard generator.",
+  "active_sources": [
+    {
+      "repository": "Giorgiogoldoni/arrotation",
+      "role": "rotation, selection and category strength",
+      "feeds": [
+        "data/rotation.json",
+        "data/flows.json",
+        "data/selezione.json"
+      ],
+      "dashboard_status": "connected",
+      "notes": "Flows are mirrored in the repository; preserve ETFIQ upstream attribution in the source panel."
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-alert",
+      "role": "technical signal feed and historical OHLC used for sector/theme candidates",
+      "feeds": [
+        "data/etf.json",
+        "data/{TICKER}.json"
+      ],
+      "dashboard_status": "connected",
+      "notes": "Dashboard reads repository artifacts only; it does not call Yahoo directly."
+    },
+    {
+      "repository": "Giorgiogoldoni/BIGCHATGPT",
+      "role": "multi-system ETF signals and trend states",
+      "feeds": [
+        "https://giorgiogoldoni.github.io/BIGCHATGPT/data/index.json"
+      ],
+      "dashboard_status": "connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/geografiachatgpt",
+      "role": "geographic UCITS ranking and trend",
+      "feeds": [
+        "geografia-motore.json",
+        "ucits_geography.json"
+      ],
+      "dashboard_status": "connected",
+      "notes": "Preferred current source over legacy raptor-geografia."
+    },
+    {
+      "repository": "Giorgiogoldoni/sniperchatgpt",
+      "role": "PAPER-only tactical signals and RRG",
+      "feeds": [
+        "reports/current_signals.json",
+        "reports/sniper_rrg_summary.json"
+      ],
+      "dashboard_status": "connected",
+      "notes": "Never treat PAPER signals as real positions or confirmed Dashboard BUYs."
+    },
+    {
+      "repository": "Giorgiogoldoni/Factorchatgpt",
+      "role": "factor RRG",
+      "feeds": [
+        "data/rrg.json"
+      ],
+      "dashboard_status": "connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/TAX-ETP-MANAGER",
+      "role": "portfolio, watchlist, instruments, history and strategy",
+      "feeds": [
+        "data/market_snapshot.json",
+        "data/history.json",
+        "data/strategy.json",
+        "data/instruments.json",
+        "data/watchlist.json",
+        "data/portfolio.json"
+      ],
+      "dashboard_status": "connected"
+    }
+  ],
+  "discovered_chatgpt_repositories_not_yet_ingested": [
+    {
+      "repository": "Giorgiogoldoni/raptor-one",
+      "role": "RAPTOR One signals",
+      "feeds": [
+        "raptor_data.json"
+      ],
+      "dashboard_status": "not_connected",
+      "notes": "Separate BUY1/BUY2/EXIT model; do not merge with RAPTOR Alert without deduplication."
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-leva",
+      "role": "leveraged ETP signals",
+      "feeds": [
+        "raptor_leva.json"
+      ],
+      "dashboard_status": "not_connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-two",
+      "role": "RAPTOR Two signals",
+      "feeds": [
+        "raptor_two.json"
+      ],
+      "dashboard_status": "not_connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-portafoglio",
+      "role": "portfolio tracking and new-start signals",
+      "feeds": [
+        "raptor_portafoglio_live.json",
+        "nuove_partenze.json"
+      ],
+      "dashboard_status": "not_connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-scanner",
+      "role": "quantitative scanner",
+      "feeds": [
+        "data/signals.json"
+      ],
+      "dashboard_status": "not_connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-ranking",
+      "role": "ranking",
+      "feeds": [
+        "ranking.json"
+      ],
+      "dashboard_status": "not_connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-settoriali",
+      "role": "sector portfolios",
+      "feeds": [
+        "settoriali.json"
+      ],
+      "dashboard_status": "not_connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/raptor-tematici",
+      "role": "thematic portfolios",
+      "feeds": [
+        "tematici.json"
+      ],
+      "dashboard_status": "not_connected"
+    },
+    {
+      "repository": "Giorgiogoldoni/RAPTOR_SCENARIO_ENGINE",
+      "role": "market scenario context",
+      "feeds": [
+        "data/market_data.json",
+        "data/market_data_rse.json"
+      ],
+      "dashboard_status": "not_connected",
+      "notes": "Context only; not a BUY source."
+    }
+  ],
+  "excluded_or_replaced": [
+    {
+      "repository": "Giorgiogoldoni/raptor-geografia",
+      "reason": "Legacy geographic source; use GeografiaChatGPT instead."
+    },
+    {
+      "repository": "Giorgiogoldoni/big",
+      "reason": "Legacy BIG repository; use BIGCHATGPT as the working clone."
+    }
+  ],
+  "signal_separation": {
+    "dashboard_buy": "Only a fresh BUY generated by a connected, explicitly identified source repository; include source repository, model, ticker/ISIN, signal date and reason.",
+    "sniper_paper": "PAPER-only; separate from Dashboard BUY and from actual holdings.",
+    "portfolio_hold": "Only actual position state from the portfolio repository; never infer a holding from a scanner BUY.",
+    "duplicate_key": [
+      "ISIN",
+      "direction",
+      "model",
+      "signal_date"
+    ],
+    "preserve_provenance": true
+  }
+}

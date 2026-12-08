@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-12-08T17:42:18.407043+00:00",
-  "generated_local": "2026-12-08T18:42:18.407043+01:00",
+  "generated_utc": "2026-12-08T17:42:48.400251+00:00",
+  "generated_local": "2026-12-08T18:42:48.400251+01:00",
   "edition": "STRAORDINARIA",
   "market": {
     "regime": "FAVOREVOLE MA SELETTIVO",
@@ -155,7 +155,7 @@
   },
   "geography": {
     "generated_at": "2026-12-08T07:22:58.229224+00:00",
-    "age_days": 0.4301071011458333,
+    "age_days": 0.43050798336805557,
     "stale": false,
     "latest_price_date": "2026-12-04",
     "trend_candidates": 7,
@@ -402,7 +402,7 @@
   },
   "rotation": {
     "generated": "2026-12-08 07:28 UTC",
-    "age_days": 0.42661438380787037,
+    "age_days": 0.4270152660185185,
     "stale": false,
     "latest_bar": "2026-12-07",
     "universe": 2346,
@@ -608,7 +608,7 @@
   },
   "big": {
     "generated": "2026-12-08 16:04 UTC",
-    "age_days": 0.06828106519675925,
+    "age_days": 0.06868194792824074,
     "stale": false,
     "rows": 2347,
     "systems": 12,
@@ -619,7 +619,7 @@
     "generated": "2026-12-08T08:12:00.902936+00:00",
     "paper_only": true,
     "signal_count": 1,
-    "age_days": 0.3960483774189815,
+    "age_days": 0.39644925952546295,
     "rrg_generated": "2026-12-08T05:28:57.052094+00:00",
     "rrg_instruments": 284,
     "rrg_fetch_ok": 284,
@@ -1620,7 +1620,7 @@
   },
   "factors": {
     "updated": "2026-12-08T07:23:26.324484+00:00",
-    "age_days": 0.4297819391550926,
+    "age_days": 0.4301828218287037,
     "stale": false,
     "benchmark": "SWDA.MI",
     "frequency": "weekly",
@@ -1791,7 +1791,7 @@
     "as_of": "2026-11-13",
     "snapshot_stale": true,
     "history_fetched_at": "2026-12-08T07:30:00+00:00",
-    "history_age_days": 0.42522549515046293,
+    "history_age_days": 0.4256263775,
     "history_latest_date": "2026-12-07",
     "history_status": "ok",
     "history_stale": false,
@@ -2426,11 +2426,24 @@
         "BUY1": 71,
         "MEAN REV": 2
       },
+      "fresh_signal_counts": {
+        "EXIT2": 22,
+        "WATCH": 106,
+        "BUY1": 55,
+        "EXIT1": 1,
+        "BUY2": 1
+      },
       "focus_signals": {
         "BUY2": 43,
         "EXIT1": 15,
         "EXIT2": 56,
         "BUY1": 71
+      },
+      "fresh_focus_signals": {
+        "EXIT2": 22,
+        "BUY1": 55,
+        "EXIT1": 1,
+        "BUY2": 1
       },
       "items": [
         {
@@ -3949,10 +3962,14 @@
         "USCITA": 21,
         "STOP": 23
       },
+      "fresh_signal_counts": {
+        "ATTENZIONE": 244
+      },
       "focus_signals": {
         "USCITA": 21,
         "STOP": 23
       },
+      "fresh_focus_signals": {},
       "items": [
         {
           "ticker": "1MCS.L",
@@ -5471,10 +5488,20 @@
         "STOP": 166,
         "LONG": 21
       },
+      "fresh_signal_counts": {
+        "USCITA": 99,
+        "ATTENZIONE": 45,
+        "STOP": 104,
+        "WATCH": 11
+      },
       "focus_signals": {
         "USCITA": 167,
         "STOP": 166,
         "LONG": 21
+      },
+      "fresh_focus_signals": {
+        "USCITA": 99,
+        "STOP": 104
       },
       "items": [
         {
@@ -6992,10 +7019,18 @@
         "USCITA": 19,
         "WATCH": 7
       },
+      "fresh_signal_counts": {
+        "LONG": 1,
+        "USCITA": 19
+      },
       "focus_signals": {
         "LONG": 21,
         "USCITA": 19,
         "WATCH": 7
+      },
+      "fresh_focus_signals": {
+        "LONG": 1,
+        "USCITA": 19
       },
       "items": [
         {
@@ -7718,10 +7753,12 @@
         "WATCHLIST — TIMING FRESCO": 2,
         "NO TRADE": 3
       },
+      "fresh_signal_counts": {},
       "focus_signals": {
         "BUY": 10,
         "NO TRADE": 3
       },
+      "fresh_focus_signals": {},
       "items": [
         {
           "ticker": "AHYF.DE",
@@ -7965,9 +8002,19 @@
         "BUY": 44,
         "WATCH": 40
       },
+      "fresh_signal_counts": {
+        "RANGING": 2,
+        "SELL": 3,
+        "WATCH": 8,
+        "BUY": 1
+      },
       "focus_signals": {
         "SELL": 10,
         "BUY": 44
+      },
+      "fresh_focus_signals": {
+        "SELL": 3,
+        "BUY": 1
       },
       "items": [
         {

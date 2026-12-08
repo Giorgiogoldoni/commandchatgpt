@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-12-08T17:34:00.374712+00:00",
-  "generated_local": "2026-12-08T18:34:00.374712+01:00",
+  "generated_utc": "2026-12-08T17:38:53.997037+00:00",
+  "generated_local": "2026-12-08T18:38:53.997037+01:00",
   "edition": "STRAORDINARIA",
   "market": {
     "regime": "FAVOREVOLE MA SELETTIVO",
@@ -155,7 +155,7 @@
   },
   "geography": {
     "generated_at": "2026-12-08T07:22:58.229224+00:00",
-    "age_days": 0.42436543548611116,
+    "age_days": 0.42775974762731483,
     "stale": false,
     "latest_price_date": "2026-12-04",
     "trend_candidates": 7,
@@ -402,7 +402,7 @@
   },
   "rotation": {
     "generated": "2026-12-08 07:28 UTC",
-    "age_days": 0.4208727181597222,
+    "age_days": 0.4242670302893518,
     "stale": false,
     "latest_bar": "2026-12-07",
     "universe": 2346,
@@ -608,7 +608,7 @@
   },
   "big": {
     "generated": "2026-12-08 16:04 UTC",
-    "age_days": 0.06253939548611111,
+    "age_days": 0.06593370728009258,
     "stale": false,
     "rows": 2347,
     "systems": 12,
@@ -619,7 +619,7 @@
     "generated": "2026-12-08T08:12:00.902936+00:00",
     "paper_only": true,
     "signal_count": 1,
-    "age_days": 0.3903067117361111,
+    "age_days": 0.3937010238773148,
     "rrg_generated": "2026-12-08T05:28:57.052094+00:00",
     "rrg_instruments": 284,
     "rrg_fetch_ok": 284,
@@ -1620,7 +1620,7 @@
   },
   "factors": {
     "updated": "2026-12-08T07:23:26.324484+00:00",
-    "age_days": 0.4240402694444444,
+    "age_days": 0.42743458125000006,
     "stale": false,
     "benchmark": "SWDA.MI",
     "frequency": "weekly",
@@ -1791,7 +1791,7 @@
     "as_of": "2026-11-13",
     "snapshot_stale": true,
     "history_fetched_at": "2026-12-08T07:30:00+00:00",
-    "history_age_days": 0.41948382946759255,
+    "history_age_days": 0.4228781416087963,
     "history_latest_date": "2026-12-07",
     "history_status": "ok",
     "history_stale": false,
@@ -2339,6 +2339,51 @@
       "feeds_ok": 1,
       "feeds_total": 1
     },
+    "RAPTOR One": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
+    "RAPTOR Leva": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
+    "RAPTOR Two": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
+    "RAPTOR Portafoglio": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 2
+    },
+    "RAPTOR Scanner": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
+    "RAPTOR Ranking": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
+    "RAPTOR Settoriali": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
+    "RAPTOR Tematici": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
+    "RAPTOR Scenario Engine": {
+      "ok": false,
+      "feeds_ok": 0,
+      "feeds_total": 1
+    },
     "BIGCHATGPT": {
       "ok": true,
       "feeds_ok": 1,
@@ -2363,6 +2408,112 @@
       "ok": true,
       "feeds_ok": 6,
       "feeds_total": 6
+    }
+  },
+  "raptor_engines": {
+    "RAPTOR One": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "total": 0,
+      "ok": null,
+      "errors": null,
+      "signal_counts": {},
+      "focus_signals": {},
+      "items": [],
+      "items_total": 0
+    },
+    "RAPTOR Leva": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "total": 0,
+      "ok": null,
+      "errors": null,
+      "signal_counts": {},
+      "focus_signals": {},
+      "items": [],
+      "items_total": 0
+    },
+    "RAPTOR Two": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "total": 0,
+      "ok": null,
+      "errors": null,
+      "signal_counts": {},
+      "focus_signals": {},
+      "items": [],
+      "items_total": 0
+    },
+    "RAPTOR Portafoglio": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "total": 0,
+      "ok": null,
+      "errors": null,
+      "signal_counts": {},
+      "focus_signals": {},
+      "items": [],
+      "items_total": 0
+    },
+    "RAPTOR Nuove Partenze": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "total": 0,
+      "ok": null,
+      "errors": null,
+      "signal_counts": {},
+      "focus_signals": {},
+      "items": [],
+      "items_total": 0,
+      "classification": "CANDIDATI DEL MOTORE; non ordini e non posizioni effettive"
+    },
+    "RAPTOR Scanner": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "total": 0,
+      "ok": null,
+      "errors": null,
+      "signal_counts": {},
+      "focus_signals": {},
+      "items": [],
+      "items_total": 0
+    },
+    "RAPTOR Settoriali": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "groups": [],
+      "group_count": 0,
+      "classification": "PORTAFOGLI MODELLO; non prova di possesso nel conto reale"
+    },
+    "RAPTOR Tematici": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "groups": [],
+      "group_count": 0,
+      "classification": "PORTAFOGLI MODELLO; non prova di possesso nel conto reale"
+    },
+    "RAPTOR Ranking": {
+      "generated": null,
+      "total": 0,
+      "empty": true,
+      "status": "IN ATTESA DEL PRIMO CALCOLO"
+    },
+    "RAPTOR Scenario Engine": {
+      "generated": null,
+      "age_days": null,
+      "stale": true,
+      "source_metadata": null,
+      "indicators": {},
+      "indicator_count": 0,
+      "classification": "CONTESTO DI MERCATO; non genera segnali operativi"
     }
   },
   "disclaimer": "Bollettino quantitativo informativo. BUY richiede conferma simultanea BIG + trend geografico + rotazione positiva; ACCUMULO richiede trend geografico e rotazione positiva. Nessun ordine automatico. I segnali Sniper paper-only sono esclusi."

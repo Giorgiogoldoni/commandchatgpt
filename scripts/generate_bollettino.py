@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Genera il bollettino operativo usando esclusivamente feed pubblicati nei repository ChatGPT autorizzati."""
-import json, urllib.request, datetime as dt, statistics, os
+import json, urllib.request, datetime as dt, statistics, os, re
 from urllib.parse import urlparse
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -11,6 +11,16 @@ DATA.mkdir(exist_ok=True)
 URLS = {
  "ARRotation": "https://raw.githubusercontent.com/Giorgiogoldoni/arrotation/main/data/rotation.json",
  "RAPTOR Alert": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-alert/main/data/etf.json",
+ "RAPTOR One": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-one/main/raptor_data.json",
+ "RAPTOR Leva": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-leva/main/raptor_leva.json",
+ "RAPTOR Two": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-two/main/raptor_two.json",
+ "RAPTOR Portafoglio": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-portafoglio/main/raptor_portafoglio_live.json",
+ "RAPTOR Nuove Partenze": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-portafoglio/main/nuove_partenze.json",
+ "RAPTOR Scanner": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-scanner/main/data/signals.json",
+ "RAPTOR Ranking": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-ranking/main/ranking.json",
+ "RAPTOR Settoriali": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-settoriali/main/settoriali.json",
+ "RAPTOR Tematici": "https://raw.githubusercontent.com/Giorgiogoldoni/raptor-tematici/main/tematici.json",
+ "RAPTOR Scenario Engine": "https://raw.githubusercontent.com/Giorgiogoldoni/RAPTOR_SCENARIO_ENGINE/main/data/market_data.json",
  "Flussi ETFIQ": "https://raw.githubusercontent.com/Giorgiogoldoni/arrotation/main/data/flows.json",
  "Selezione ARRotation": "https://raw.githubusercontent.com/Giorgiogoldoni/arrotation/main/data/selezione.json",
  "BIGCHATGPT": "https://giorgiogoldoni.github.io/BIGCHATGPT/data/index.json",
@@ -139,6 +149,85 @@ def state_text(row):
     v=row.get("sta")
     if isinstance(v,list): return " ".join(map(str,v)).upper()
     return str(v or "").upper()
+
+
+def raptor_item_summary(items, signal_keys=("segnale","signal","zona")):
+    counts={}
+    rows=[]
+    for item in items if isinstance(items,list) else []:
+        if not isinstance(item,dict): continue
+        signal=next((item.get(k) for k in signal_keys if item.get(k) is not None),"ND")
+        signal=str(signal).upper()
+        counts[signal]=counts.get(signal,0)+1
+        ticker=item.get("yahoo") or item.get("ticker") or item.get("symbol")
+        raw_date=item.get("signal_date") or item.get("entryDateISO") or item.get("entry_date") or item.get("entryDate") or item.get("date")
+        rows.append({"ticker":ticker,"name":item.get("nome") or item.get("name"),
+          "signal":signal,"zone":item.get("zona") or item.get("zone"),
+          "score":safe_num(item.get("score")),"price":safe_num(item.get("prezzo") if item.get("prezzo") is not None else item.get("price")),
+          "signal_date":raw_date,"entry_date":item.get("entryDateISO") or item.get("entry_date") or item.get("entryDate"),
+          "reason":item.get("reason") or item.get("motivo") or item.get("warning"),
+          "isin":item.get("isin"),"leveraged":item.get("is_leveraged")})
+    rows.sort(key=lambda x:(x.get("signal") not in ("BUY","BUY1","BUY2","LONG","LONG_FORTE","SELL","USCITA","EXIT1","EXIT2","STOP"),x.get("ticker") or ""))
+    return counts,rows
+
+def build_raptor_snapshot(data):
+    out={}
+    specs=[
+      ("RAPTOR One","data","timestamp",("segnale",),("BUY1","BUY2","EXIT1","EXIT2")),
+      ("RAPTOR Leva","data","timestamp",("segnale","signal","zona"),("BUY","LONG","USCITA","STOP")),
+      ("RAPTOR Two","data","timestamp",("segnale","signal","zona"),("LONG","USCITA","STOP")),
+      ("RAPTOR Portafoglio","data","timestamp",("segnale","signal","zona"),("LONG","USCITA","WATCH")),
+      ("RAPTOR Nuove Partenze","items","generated_at",("signal",),("BUY","NO TRADE")),
+      ("RAPTOR Scanner","signals","generated_at",("signal",),("BUY","SELL")),
+    ]
+    for name,key,datekey,signal_keys,focus in specs:
+        payload=data.get(name) or {}
+        items=payload.get(key,[]) or []
+        counts,rows=raptor_item_summary(items,signal_keys)
+        stamp=payload.get(datekey) or (payload.get("meta") or {}).get("generated_at")
+        age=age_days(stamp)
+        out[name]={"generated":stamp,"age_days":round(age,2) if age is not None else None,
+          "stale":age is None or age>2,"total":payload.get("total",payload.get("meta",{}).get("total",len(items))),
+          "ok":payload.get("ok"),"errors":payload.get("errors"),"signal_counts":counts,
+          "focus_signals":{k:v for k,v in counts.items() if k in focus},"items":rows[:100],"items_total":len(rows)}
+    if "RAPTOR Nuove Partenze" in out:
+        age=out["RAPTOR Nuove Partenze"]["age_days"]
+        out["RAPTOR Nuove Partenze"]["stale"]=age is None or age>2
+        out["RAPTOR Nuove Partenze"]["classification"]="CANDIDATI DEL MOTORE; non ordini e non posizioni effettive"
+    for name,key in (("RAPTOR Settoriali","portfolios"),("RAPTOR Tematici","groups")):
+        payload=data.get(name) or {}
+        groups=payload.get(key,{}) or {}
+        result=[]
+        for gid,g in groups.items():
+            positions=g.get("positions",[]) or []
+            qualified=g.get("qualified",[]) or []
+            watch=g.get("watchlist",[]) or []
+            all_items=g.get("all",[]) or []
+            counts,rows=raptor_item_summary(positions,("signal","current_level","buy_level"))
+            result.append({"group":gid,"name":g.get("name"),"positions":len(positions),"qualified":len(qualified),
+              "watchlist":len(watch),"all":len(all_items),"signal_counts":counts,
+              "buy1":g.get("buy1_count"),"buy2":g.get("buy2_count"),"buy3":g.get("buy3_count"),"items":rows[:20]})
+        stamp=payload.get("updated_at")
+        age=age_days(stamp)
+        out[name]={"generated":stamp,"age_days":round(age,2) if age is not None else None,
+          "stale":age is None or age>2,"groups":result,"group_count":len(result),
+          "classification":"PORTAFOGLI MODELLO; non prova di possesso nel conto reale"}
+    ranking=data.get("RAPTOR Ranking") or {}
+    meta=ranking.get("meta") or {}
+    out["RAPTOR Ranking"]={"generated":meta.get("updated") or meta.get("updated_it"),
+      "total":meta.get("total",len(ranking.get("data",[]) or [])),
+      "empty":not bool(ranking.get("data")),"status":"IN ATTESA DEL PRIMO CALCOLO" if not ranking.get("data") else "DATI DISPONIBILI"}
+    scenario=data.get("RAPTOR Scenario Engine") or {}
+    scenario_data=scenario.get("data") or {}
+    stamp=(scenario.get("meta") or {}).get("updated")
+    age=age_days(stamp)
+    out["RAPTOR Scenario Engine"]={"generated":stamp,"age_days":round(age,2) if age is not None else None,
+      "stale":age is None or age>2,"source_metadata":(scenario.get("meta") or {}).get("source"),
+      "indicators":{k:{"name":v.get("n"),"price":v.get("price"),"weekly_change_pct":v.get("chg_week"),"timestamp":v.get("ts")}
+        for k,v in scenario_data.items() if isinstance(v,dict)},
+      "indicator_count":len(scenario_data),"classification":"CONTESTO DI MERCATO; non genera segnali operativi"}
+    return out
+
 def main():
     now=dt.datetime.now(dt.timezone.utc)
     local=now.astimezone(ZoneInfo("Europe/Rome"))
@@ -150,6 +239,15 @@ def main():
     source_groups={
         "ARRotation":["ARRotation","Flussi ETFIQ","Selezione ARRotation"],
         "RAPTOR Alert":["RAPTOR Alert"],
+        "RAPTOR One":["RAPTOR One"],
+        "RAPTOR Leva":["RAPTOR Leva"],
+        "RAPTOR Two":["RAPTOR Two"],
+        "RAPTOR Portafoglio":["RAPTOR Portafoglio","RAPTOR Nuove Partenze"],
+        "RAPTOR Scanner":["RAPTOR Scanner"],
+        "RAPTOR Ranking":["RAPTOR Ranking"],
+        "RAPTOR Settoriali":["RAPTOR Settoriali"],
+        "RAPTOR Tematici":["RAPTOR Tematici"],
+        "RAPTOR Scenario Engine":["RAPTOR Scenario Engine"],
         "BIGCHATGPT":["BIGCHATGPT"],
         "GeografiaChatGPT":["GeografiaChatGPT","Geografia UCITS"],
         "SniperChatGPT":["SniperChatGPT","Sniper RRG"],
@@ -411,6 +509,7 @@ def main():
       "tax":{"as_of":tax.get("as_of"),"snapshot_stale":tax_age is None or tax_age>3,"history_fetched_at":tax_history.get("fetched_at"),"history_age_days":tax_history_age,"history_latest_date":tax_history_last,"history_status":tax_history.get("status"),"history_stale":tax_history_stale,"history_instruments":tax_covered,"history_unresolved":len(tax_history.get("unresolved",[]) or []),"instrument_count":len(instruments.get("instruments",[]) or []),"watchlist_count":len(watch.get("tickers",[]) or []),"portfolio_positions":len(portfolio.get("positions",[]) or []),"position_signals":tax_position_signals,"strategy":strat.get("model_name"),"roc":(strat.get("parameters") or {}).get("roc_period"),"ma_fast":(strat.get("parameters") or {}).get("moving_average_fast"),"ma_slow":(strat.get("parameters") or {}).get("moving_average_slow")},
       "recommendations":recs,"buy_count":buy_count,"accumulate_count":accum_count,"blockers":blockers,
       "sources":statuses,
+      "raptor_engines":build_raptor_snapshot(data),
       "disclaimer":"Bollettino quantitativo informativo. BUY richiede conferma simultanea BIG + trend geografico + rotazione positiva; ACCUMULO richiede trend geografico e rotazione positiva. Nessun ordine automatico. I segnali Sniper paper-only sono esclusi."
     }
     # Declassifica recommendations se feed BIG è presente ma il ticker non ha un BUY nativo.
